@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Tracker App</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            padding: 25px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563a6;
+            margin-bottom: 25px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 10px #0001;
+        }
+
+        .card h3 {
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 27px;
+            font-weight: bold;
+            color: #2563a6;
+        }
+
+        .form-box, .progress-box, .history-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px #0001;
+        }
+
+        h2 {
+            margin-bottom: 18px;
+            color: #2563a6;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #2563a6;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #174b80;
+        }
+
+        .progress {
+            background: #ddd;
+            height: 15px;
+            border-radius: 10px;
+            margin: 10px 0 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #28a745;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .history-item {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            line-height: 1.6;
+        }
+
+        .delete {
+            background: #dc3545;
+            padding: 7px 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Fitness Tracker Dashboard</h1>
+
+    <div class="dashboard">
+
+        <div class="card">
+            <h3>Steps Walked</h3>
+            <p id="steps">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Calories Burned</h3>
+            <p id="calories">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Workout Minutes</h3>
+            <p id="minutes">0</p>
+        </div>
+
+    </div>
+
+    <div class="form-box">
+
+        <h2>Log Your Fitness Activity</h2>
+
+        <label>Activity Type</label>
+        <select id="activity">
+            <option value="Walking">Walking</option>
+            <option value="Running">Running</option>
+            <option value="Cycling">Cycling</option>
+            <option value="Gym">Gym</option>
+            <option value="Yoga">Yoga</option>
+        </select>
+
+        <label>Steps</label>
+        <input type="number" id="stepInput" placeholder="Enter steps" min="0">
+
+        <label>Calories Burned</label>
+        <input type="number" id="calorieInput" placeholder="Enter calories" min="0">
+
+        <label>Workout Time (minutes)</label>
+        <input type="number" id="minuteInput" placeholder="Enter minutes" min="0">
+
+        <button onclick="addActivity()">Add Activity</button>
+
+    </div>
+
+    <div class="progress-box">
+
+        <h2>Daily Progress</h2>
+
+        <p>Steps Goal: 10,000</p>
+        <div class="progress">
+            <div class="progress-fill" id="stepProgress"></div>
+        </div>
+
+        <p>Calories Goal: 500</p>
+        <div class="progress">
+            <div class="progress-fill" id="calorieProgress"></div>
+        </div>
+
+        <p>Workout Goal: 60 Minutes</p>
+        <div class="progress">
+            <div class="progress-fill" id="minuteProgress"></div>
+        </div>
+
+    </div>
+
+    <div class="history-box">
+
+        <h2>Activity History</h2>
+        <div id="history"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+    let activities = JSON.parse(localStorage.getItem("fitnessData")) || [];
+
+    function addActivity() {
+
+        let activity = document.getElementById("activity").value;
+        let steps = Number(document.getElementById("stepInput").value);
+        let calories = Number(document.getElementById("calorieInput").value);
+        let minutes = Number(document.getElementById("minuteInput").value);
+
+        if (
+            document.getElementById("stepInput").value === "" ||
+            document.getElementById("calorieInput").value === "" ||
+            document.getElementById("minuteInput").value === "" ||
+            steps < 0 || calories < 0 || minutes < 0 ||
+            !Number.isFinite(steps + calories + minutes)
+        ) {
+            alert("Please enter valid fitness data!");
+            return;
+        }
+
+        let newActivity = {
+            activity: activity,
+            steps: steps,
+            calories: calories,
+            minutes: minutes,
+            date: new Date().toLocaleDateString()
+        };
+
+        activities.push(newActivity);
+
+        localStorage.setItem("fitnessData", JSON.stringify(activities));
+
+        document.getElementById("stepInput").value = "";
+        document.getElementById("calorieInput").value = "";
+        document.getElementById("minuteInput").value = "";
+
+        displayData();
+
+        alert("Fitness activity added successfully!");
+    }
+
+    function displayData() {
+
+        let today = new Date().toLocaleDateString();
+
+        let todayActivities = activities.filter(item => item.date === today);
+
+        let totalSteps = 0;
+        let totalCalories = 0;
+        let totalMinutes = 0;
+
+        todayActivities.forEach(item => {
+            totalSteps += item.steps;
+            totalCalories += item.calories;
+            totalMinutes += item.minutes;
+        });
+
+        document.getElementById("steps").innerText = totalSteps;
+        document.getElementById("calories").innerText = totalCalories;
+        document.getElementById("minutes").innerText = totalMinutes;
+
+        document.getElementById("stepProgress").style.width =
+            Math.min(totalSteps / 10000 * 100, 100) + "%";
+
+        document.getElementById("calorieProgress").style.width =
+            Math.min(totalCalories / 500 * 100, 100) + "%";
+
+        document.getElementById("minuteProgress").style.width =
+            Math.min(totalMinutes / 60 * 100, 100) + "%";
+
+        let history = document.getElementById("history");
+        history.innerHTML = "";
+
+        if (activities.length === 0) {
+            history.innerHTML = "<p>No activities added yet.</p>";
+        }
+
+        activities.forEach((item, index) => {
+
+            let div = document.createElement("div");
+            div.className = "history-item";
+
+            div.innerHTML = `
+                <strong>${item.activity}</strong> - ${item.date}<br>
+                Steps: ${item.steps} |
+                Calories: ${item.calories} |
+                Minutes: ${item.minutes}<br>
+                <button class="delete" onclick="deleteActivity(${index})">
+                    Delete
+                </button>
+            `;
+
+            history.appendChild(div);
+        });
+    }
+
+    function deleteActivity(index) {
+
+        if (confirm("Delete this activity?")) {
+
+            activities.splice(index, 1);
+
+            localStorage.setItem("fitnessData", JSON.stringify(activities));
+
+            displayData();
+        }
+    }
+
+    displayData();
+
+</script>
+
+</body>
+</html>
